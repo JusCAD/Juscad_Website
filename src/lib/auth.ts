@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { getSafeRedirectPath } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase/server";
 import type { AppRole } from "@/types/database";
 
@@ -26,14 +27,14 @@ export async function getViewer() {
   };
 }
 
-export async function redirectAuthenticatedUser() {
+export async function redirectAuthenticatedUser(next?: string) {
   const viewer = await getViewer();
-  if (viewer) redirect("/settings");
+  if (viewer) redirect(getSafeRedirectPath(next));
 }
 
-export async function requireUser() {
+export async function requireUser(next: string = "/settings") {
   const viewer = await getViewer();
-  if (!viewer) redirect("/sign-in?next=/settings");
+  if (!viewer) redirect(`/sign-in?next=${encodeURIComponent(next)}`);
   return viewer;
 }
 
