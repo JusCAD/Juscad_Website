@@ -9,6 +9,9 @@ export type Plan = {
   id: string;
   name: string;
   contact_sales: boolean;
+  /** List price in USD (shown everywhere). */
+  price_usd?: number | null;
+  /** What checkout charges buyers in India (Razorpay, before GST unless price_includes_tax). */
   price_inr: number | null;
   price_includes_tax: boolean;
   checkout_amount_inr: number | null;
@@ -30,7 +33,10 @@ export type Plans = {
   api_version: string;
   numbers_version: string;
   status: string;
+  /** Currency of list prices (USD). */
   currency: string;
+  /** Currency checkout charges in (INR via Razorpay). */
+  checkout_currency?: string;
   tax: { name: string | null; rate_percent: number | null };
   billing_model: string;
   credit_costs: Record<string, number>;

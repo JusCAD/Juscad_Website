@@ -63,9 +63,18 @@ const STEPS = [
   { n: "04", title: "Call it from anywhere", body: "REST from any language, OpenAPI for tool builders, MCP for Claude Code, Cursor and other agents. One key for all three." },
 ];
 
-const inr = (n: number) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
-const num = (n: number) => new Intl.NumberFormat("en-IN").format(n);
+const money = (n: number, currency: string) =>
+  new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: n % 1 ? 2 : 0,
+  }).format(n);
+const num = (n: number) => new Intl.NumberFormat("en-US").format(n);
+
+/** List price: USD when the API publishes it, else the INR price (older API releases). */
+function listPrice(plan: Plan) {
+  return plan.price_usd != null ? money(plan.price_usd, "USD") : money(plan.price_inr ?? 0, "INR");
+}
 
 function snippets(base: string): Snippet[] {
   return [
@@ -149,7 +158,7 @@ function supportLabel(plan: Plan) {
 }
 
 function PlanCard({ plan, plans }: { plan: Plan; plans: Plans }) {
-  const isFree = plan.price_inr === 0;
+  const isFree = (plan.price_usd ?? plan.price_inr) === 0;
   const tax = plans.tax.name && plans.tax.rate_percent ? `${plans.tax.rate_percent}% ${plans.tax.name}` : "tax";
   const rows: [string, string][] = [
     ["Rate limit", limit(plan.rate_limit_per_minute, plan, " / min")],
@@ -174,13 +183,15 @@ function PlanCard({ plan, plans }: { plan: Plan; plans: Plans }) {
           <p className="type-small text-fg">Talk to us</p>
         ) : (
           <div>
-            <p className="type-small text-fg">{inr(plan.price_inr ?? 0)}</p>
+            <p className="type-small text-fg">{listPrice(plan)}</p>
             <p className="type-tech text-muted mt-1 min-h-[2.8em]">
               {isFree
                 ? "No payment, no card"
                 : plan.price_includes_tax
                   ? "Tax included"
-                  : `+ ${tax} · ${inr(plan.checkout_amount_inr ?? 0)} at checkout`}
+                  : plan.price_usd != null
+                    ? `Excl. tax · in India, billed in INR + ${tax}`
+                    : `+ ${tax} · ${money(plan.checkout_amount_inr ?? 0, "INR")} at checkout`}
             </p>
           </div>
         )}
@@ -255,8 +266,7 @@ export default async function ApiPage() {
 
         <section className="mb-24 md:mb-32 border-t border-line pt-12 md:pt-16" aria-labelledby="interfaces">
           <p className="eyebrow mb-8">
-            <span>01</span>
-            <span>Three ways in</span>
+            <span>01</span><span>Three ways in</span>
           </p>
           <h2 id="interfaces" className="sr-only">Interfaces</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -274,73 +284,9 @@ export default async function ApiPage() {
           </div>
         </section>
 
-        <section className="mb-24 md:mb-32 border-t border-line pt-12 md:pt-16" aria-labelledby="endpoints">
-          <p className="eyebrow mb-8">
-            <span>02</span>
-            <span>Endpoints</span>
-          </p>
-          <h2 id="endpoints" className="type-section text-fg mb-12 max-w-[20ch]">Eight calls. Every one metered and scoped.</h2>
-          <div className="flex flex-col gap-14">
-            {ENDPOINT_GROUPS.map((g) => (
-              <div key={g.title}>
-                <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2 mb-5">
-                  <h3 className="type-small text-fg">{g.title}</h3>
-                  <p className="type-body text-muted md:text-right measure-narrow">{g.blurb}</p>
-                </div>
-                <ul className="panel divide-y divide-line">
-                  {g.items.map((e) => {
-                    const c = cost(e.op);
-                    return (
-                      <li key={e.op} className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.4fr)_auto] gap-3 lg:gap-8 p-5">
-                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 min-w-0">
-                          <span className="type-tech-sm text-fg bg-blue-soft rounded-[3px] px-1.5 py-0.5">{e.method}</span>
-                          <code className="type-tech text-fg text-[0.8125rem] break-all">{e.path}</code>
-                        </div>
-                        <p className="type-body text-muted">{e.does}</p>
-                        <div className="flex lg:flex-col lg:items-end gap-x-4 gap-y-1 type-tech text-muted whitespace-nowrap">
-                          <span>{c === undefined ? "—" : c === 0 ? "Free" : `${c} credit${c === 1 ? "" : "s"}`}</span>
-                          <span>{e.scope}</span>
-                          {e.mcp && <span className="hidden lg:inline">MCP: {e.mcp}</span>}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mb-24 md:mb-32 border-t border-line pt-12 md:pt-16" aria-labelledby="how">
-          <p className="eyebrow mb-8">
-            <span>03</span>
-            <span>Getting a key</span>
-          </p>
-          <h2 id="how" className="type-section text-fg mb-12 max-w-[20ch]">From sign-in to first call in minutes.</h2>
-          <ol className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-            {STEPS.map((s) => (
-              <li key={s.n} className="panel p-6 flex flex-col gap-3">
-                <span className="type-tech text-muted">{s.n}</span>
-                <h3 className="type-title text-fg">{s.title}</h3>
-                <p className="type-body text-muted">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section id="quickstart" className="mb-24 md:mb-32 border-t border-line pt-12 md:pt-16 scroll-mt-28" aria-labelledby="qs">
-          <p className="eyebrow mb-8">
-            <span>04</span>
-            <span>Quickstart</span>
-          </p>
-          <h2 id="qs" className="type-section text-fg mb-12 max-w-[20ch]">Paste, run, done.</h2>
-          <QuickstartTabs snippets={snippets(base)} />
-        </section>
-
         <section id="pricing" className="mb-24 md:mb-32 border-t border-line pt-12 md:pt-16 scroll-mt-28" aria-labelledby="price">
           <p className="eyebrow mb-8">
-            <span>05</span>
-            <span>Plans</span>
+            <span>02</span><span>Plans</span>
           </p>
           <h2 id="price" className="type-section text-fg mb-6 max-w-[20ch]">Pay for credits, not seats.</h2>
           <p className="type-lead text-muted measure mb-12">
@@ -385,9 +331,11 @@ export default async function ApiPage() {
                 </dl>
               </div>
               <p className="type-tech text-muted mt-10">
-                Prices in {plans.currency}
-                {plans.tax.name ? `, before ${plans.tax.rate_percent}% ${plans.tax.name} unless stated` : ""}. Numbers
-                version {plans.numbers_version}
+                Prices in {plans.currency}, excluding tax
+                {plans.checkout_currency && plans.checkout_currency !== plans.currency && plans.tax.name
+                  ? `. Buyers in India pay in ${plans.checkout_currency} plus ${plans.tax.rate_percent}% ${plans.tax.name} at checkout`
+                  : ""}
+                . Numbers version {plans.numbers_version}
                 {plans.status.startsWith("draft") ? " · draft, may change before launch" : ""}.
               </p>
             </>
@@ -402,10 +350,69 @@ export default async function ApiPage() {
           )}
         </section>
 
+        <section className="mb-24 md:mb-32 border-t border-line pt-12 md:pt-16" aria-labelledby="endpoints">
+          <p className="eyebrow mb-8">
+            <span>03</span><span>Endpoints</span>
+          </p>
+          <h2 id="endpoints" className="type-section text-fg mb-12 max-w-[20ch]">Eight calls. Every one metered and scoped.</h2>
+          <div className="flex flex-col gap-14">
+            {ENDPOINT_GROUPS.map((g) => (
+              <div key={g.title}>
+                <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2 mb-5">
+                  <h3 className="type-small text-fg">{g.title}</h3>
+                  <p className="type-body text-muted md:text-right measure-narrow">{g.blurb}</p>
+                </div>
+                <ul className="panel divide-y divide-line">
+                  {g.items.map((e) => {
+                    const c = cost(e.op);
+                    return (
+                      <li key={e.op} className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.4fr)_auto] gap-3 lg:gap-8 p-5">
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 min-w-0">
+                          <span className="type-tech-sm text-fg bg-blue-soft rounded-[3px] px-1.5 py-0.5">{e.method}</span>
+                          <code className="type-tech text-fg text-[0.8125rem] break-all">{e.path}</code>
+                        </div>
+                        <p className="type-body text-muted">{e.does}</p>
+                        <div className="flex lg:flex-col lg:items-end gap-x-4 gap-y-1 type-tech text-muted whitespace-nowrap">
+                          <span>{c === undefined ? "—" : c === 0 ? "Free" : `${c} credit${c === 1 ? "" : "s"}`}</span>
+                          <span>{e.scope}</span>
+                          {e.mcp && <span className="hidden lg:inline">MCP: {e.mcp}</span>}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mb-24 md:mb-32 border-t border-line pt-12 md:pt-16" aria-labelledby="how">
+          <p className="eyebrow mb-8">
+            <span>04</span><span>Getting a key</span>
+          </p>
+          <h2 id="how" className="type-section text-fg mb-12 max-w-[20ch]">From sign-in to first call in minutes.</h2>
+          <ol className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            {STEPS.map((s) => (
+              <li key={s.n} className="panel p-6 flex flex-col gap-3">
+                <span className="type-tech text-muted">{s.n}</span>
+                <h3 className="type-title text-fg">{s.title}</h3>
+                <p className="type-body text-muted">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="quickstart" className="mb-24 md:mb-32 border-t border-line pt-12 md:pt-16 scroll-mt-28" aria-labelledby="qs">
+          <p className="eyebrow mb-8">
+            <span>05</span><span>Quickstart</span>
+          </p>
+          <h2 id="qs" className="type-section text-fg mb-12 max-w-[20ch]">Paste, run, done.</h2>
+          <QuickstartTabs snippets={snippets(base)} />
+        </section>
+
         <section className="mb-24 md:mb-32 border-t border-line pt-12 md:pt-16" aria-labelledby="errors">
           <p className="eyebrow mb-8">
-            <span>06</span>
-            <span>Errors agents can act on</span>
+            <span>06</span><span>Errors agents can act on</span>
           </p>
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-8 lg:gap-16">
             <div>
@@ -436,8 +443,7 @@ export default async function ApiPage() {
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8">
             <div>
               <p className="eyebrow mb-8">
-                <span>07</span>
-                <span>Start building</span>
+                <span>07</span><span>Start building</span>
               </p>
               <p className="type-small text-fg max-w-[32ch]">
                 Start on the free plan. Upgrade with a credit pack when your agent needs more.
