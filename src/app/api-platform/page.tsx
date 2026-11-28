@@ -257,9 +257,11 @@ export default async function ApiPage() {
           <div className="panel-flat mt-12 p-4 md:p-5 flex flex-col gap-1 max-w-[52rem]">
             <p className="type-tech text-fg">Preview release</p>
             <p className="type-body text-muted">
-              The Free plan is open to everyone: sign in, get a key, call the API over REST or MCP. Paid credit packs are coming soon. Responses are sample data for now, not real standards or catalogue content, and say so in
-              <code className="type-tech text-fg">meta.placeholder_data</code>. Real
-              standards and catalogue data replace it in later releases without changing the endpoints.
+              The Free plan is open to everyone: sign in, get a key, call the API over REST or MCP. Paid credit packs are coming soon.
+              Answers come from JusCAD&rsquo;s engineering corpus: US federal regulations and NASA, DOE and FAA standards, EU
+              product laws, Indian rules and BIS standard metadata, and KiCad and FreeCAD CAD models. Every result cites its
+              source and licence. Paid standards (ISO, IEC, full BIS text) are not included yet. Check the official source
+              before relying on a result.
             </p>
           </div>
         </header>
