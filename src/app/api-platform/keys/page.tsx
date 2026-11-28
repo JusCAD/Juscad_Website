@@ -56,10 +56,10 @@ export default async function ApiKeysPage() {
         </header>
 
         <div className="panel-flat mb-8 p-4 md:p-5 max-w-[52rem]">
-          <p className="type-tech text-fg">Preview: sample data</p>
+          <p className="type-tech text-fg">Preview release</p>
           <p className="type-body text-muted">
-            Responses are sample data for testing your integration, not real standards or catalogue content. Each
-            response says so in <code className="type-tech text-fg">meta.placeholder_data</code>.
+            Answers come from JusCAD&rsquo;s engineering corpus, with a source link and licence on every result. Check
+            the official source before relying on a result for engineering or compliance decisions.
           </p>
         </div>
 
