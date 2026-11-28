@@ -337,6 +337,8 @@ body {
   display: inline-block;
   line-height: 1;
   isolation: isolate;
+  /* The guides assume one line of text; wrapping would draw them through the middle of the heading. */
+  white-space: nowrap;
 }
 
 .draft-line > i {
