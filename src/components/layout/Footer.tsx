@@ -7,6 +7,7 @@ const FOOTER_LINKS = {
     { label: "Blog", href: "/blog" },
     { label: "Beta program", href: "/beta" },
     { label: "Download", href: "/download" },
+    { label: "API", href: "/api-platform" },
   ],
   Company: [
     { label: "About", href: "/about" },
