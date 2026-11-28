@@ -107,9 +107,10 @@ export default function ProblemScene() {
             </p>
             <h2 className="type-section text-fg mb-8">
               <span className="draft-line draft-line--quiet">
-                Engineering software
+                Engineering
                 <i aria-hidden="true" />
-              </span>
+              </span>{" "}
+              software
               <br />
               is <span className="text-muted">passive.</span>
             </h2>
