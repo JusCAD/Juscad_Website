@@ -1,3 +1,5 @@
+import { escapeHtml } from "@/lib/escape-html";
+
 export const betaWelcomeEmail = (name: string) => `
 <!DOCTYPE html>
 <html>
@@ -67,7 +69,7 @@ export const betaWelcomeEmail = (name: string) => `
       <h1 style="margin: 0; font-size: 28px;">Welcome to JusCAD Beta 🚀</h1>
     </div>
     <div class="content">
-      <p>Hi ${name},</p>
+      <p>Hi ${escapeHtml(name)},</p>
 
       <p>Thank you for joining the JusCAD Beta Program! We're excited to have you as part of this journey to revolutionize AI-native engineering.</p>
 
@@ -170,7 +172,7 @@ export const contactConfirmationEmail = (name: string) => `
       <h1 style="margin: 0; font-size: 28px;">We Got Your Message 📬</h1>
     </div>
     <div class="content">
-      <p>Hi ${name},</p>
+      <p>Hi ${escapeHtml(name)},</p>
 
       <p>Thank you for reaching out to JusCAD. We've received your message and our team is reviewing it.</p>
 
@@ -273,9 +275,9 @@ export const jobApplicationConfirmationEmail = (name: string, role: string) => `
       <h1 style="margin: 0; font-size: 28px;">Application Received ✨</h1>
     </div>
     <div class="content">
-      <p>Hi ${name},</p>
+      <p>Hi ${escapeHtml(name)},</p>
 
-      <p>Thank you for applying for the <strong>${role}</strong> position at JusCAD. We've received your application and will review it carefully.</p>
+      <p>Thank you for applying for the <strong>${escapeHtml(role)}</strong> position at JusCAD. We've received your application and will review it carefully.</p>
 
       <div class="info-box">
         <p style="margin: 0;"><strong>What's next:</strong> Our hiring team typically reviews applications within 5 business days. If there is a strong fit, we will reach out directly to schedule an introductory call.</p>
@@ -312,10 +314,10 @@ export const teamNotificationTemplate = (
       ([key, value]) => `
       <tr>
         <td style="padding: 10px; border-bottom: 1px solid #eee; font-weight: 600; color: #06080C; width: 30%; text-transform: capitalize;">
-          ${key.replace(/([A-Z])/g, ' $1').trim()}
+          ${escapeHtml(key.replace(/([A-Z])/g, ' $1').trim())}
         </td>
         <td style="padding: 10px; border-bottom: 1px solid #eee; color: #333;">
-          ${value !== null && value !== undefined && value !== '' ? String(value) : '<span style="color: #999;">N/A</span>'}
+          ${value !== null && value !== undefined && value !== '' ? escapeHtml(value) : '<span style="color: #999;">N/A</span>'}
         </td>
       </tr>
     `
@@ -375,7 +377,7 @@ export const teamNotificationTemplate = (
 <body>
   <div class="container">
     <div class="header">
-      <h2 style="margin: 0; font-size: 20px; color: #5DDBFF;">System Alert: New ${formType} Submission</h2>
+      <h2 style="margin: 0; font-size: 20px; color: #5DDBFF;">System Alert: New ${escapeHtml(formType)} Submission</h2>
       <p style="margin: 5px 0 0 0; font-size: 12px; color: #8B949E;">Received at ${timestamp}</p>
     </div>
     <div class="content">
