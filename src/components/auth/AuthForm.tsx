@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getSafeRedirectPath } from "@/lib/safe-redirect";
 import { track } from "@vercel/analytics";
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
@@ -52,11 +53,11 @@ export function AuthForm({ mode, next = "/settings" }: { mode: Mode; next?: stri
         rememberBetaOptIn();
         await supabase.auth.updateUser({ data: { beta_opt_in: true } });
         track("sign_in_completed", { method: "email" });
-        router.push(next.startsWith("/") ? next : "/settings");
+        router.push(getSafeRedirectPath(next));
         router.refresh();
       } else if (mode === "sign-up") {
         rememberBetaOptIn();
-        const destination = next.startsWith("/") && !next.startsWith("//") ? next : "/settings";
+        const destination = getSafeRedirectPath(next);
         const { error: authError } = await supabase.auth.signUp({
           email,
           password,
