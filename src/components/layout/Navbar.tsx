@@ -13,6 +13,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Download", href: "/download" },
+  { label: "API", href: "/api-platform" },
   { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },
   { label: "Join us", href: "/join-us" },
@@ -155,6 +156,7 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-2">
             <ThemeToggle />
             {account.admin && <Link href="/admin/blog" className="btn btn-ghost btn-sm">Admin</Link>}
+            {account.signedIn && <Link href="/api-platform/keys" className="btn btn-ghost btn-sm">API keys</Link>}
             <Link href={account.signedIn ? "/settings" : "/sign-in"} className="btn btn-secondary btn-sm">
               {account.signedIn ? "Account" : "Sign in"}
             </Link>
@@ -223,6 +225,7 @@ export default function Navbar() {
               >
                 {account.signedIn ? "Account" : "Sign in"}
               </Link>
+              {account.signedIn && <Link href="/api-platform/keys" onClick={() => setMobileOpen(false)} className="btn btn-secondary mt-3 w-full">API keys</Link>}
               {account.admin && <Link href="/admin/blog" onClick={() => setMobileOpen(false)} className="btn btn-secondary mt-3 w-full">Admin</Link>}
               <Link
                 href="/beta"

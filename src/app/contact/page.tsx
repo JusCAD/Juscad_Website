@@ -30,9 +30,7 @@ const CONTACT_INFO = [
   {
     icon: PhoneIcon,
     label: "Phone",
-    lines: ["+91 9171981824"],
-    lines2: ["+91 9171981824"],
-
+    lines: ["+91 91719 81824", "+91 83034 20085"],
   },
   {
     icon: EnvelopeSimpleIcon,
@@ -142,10 +140,11 @@ export default function ContactPage() {
                       <dd className="flex flex-col">
                         {item.lines.map((line) => {
                           const isEmail = line.includes("@");
-                          return isEmail ? (
+                          const isPhone = /^\+\d[\d ]+$/.test(line);
+                          return isEmail || isPhone ? (
                             <a
                               key={line}
-                              href={`mailto:${line}`}
+                              href={isEmail ? `mailto:${line}` : `tel:${line.replace(/ /g, "")}`}
                               className="type-body text-fg underline underline-offset-4 decoration-line hover:decoration-fg transition-colors duration-[180ms] self-start"
                             >
                               {line}

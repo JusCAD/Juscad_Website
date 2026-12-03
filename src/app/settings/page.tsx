@@ -46,6 +46,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <dl className="divide-y divide-line">
               {[["Plan", "Early Access"], ["Credits", "Not yet metered"], ["Usage", "Not available yet"], ["Billing", "Not enabled"]].map(([term, value]) => <div key={term} className="flex items-center justify-between gap-6 py-4 first:pt-0 last:pb-0"><dt className="text-muted">{term}</dt><dd className="font-[550] text-fg text-right">{value}</dd></div>)}
             </dl>
+            <Link href="/api-platform/keys" className="btn btn-primary mt-8 mr-3">API keys</Link>
             <Link href="/download" className="btn btn-secondary mt-8">View downloads</Link>
             {viewer.role === "admin" && <Link href="/admin/blog" className="btn btn-secondary mt-3 ml-3">Blog admin</Link>}
           </section>
