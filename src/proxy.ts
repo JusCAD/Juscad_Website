@@ -6,7 +6,7 @@ import {
   supabaseUrl,
 } from "@/lib/supabase/config";
 
-const PROTECTED_ROUTES = ["/settings", "/admin"];
+const PROTECTED_ROUTES = ["/settings", "/admin", "/verify"];
 
 export async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured) return NextResponse.next({ request });
@@ -29,7 +29,8 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   if (!user && PROTECTED_ROUTES.some((route) => pathname.startsWith(route))) {
     const signInUrl = new URL("/sign-in", request.url);
-    signInUrl.searchParams.set("next", pathname);
+    // keep the query (the harness sign-in code on /verify) so the visitor comes back to the same page
+    signInUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(signInUrl);
   }
   return response;
