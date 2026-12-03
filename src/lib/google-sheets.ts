@@ -85,7 +85,8 @@ export async function appendToSheet(
       auth,
       spreadsheetId,
       range: sheetName,
-      valueInputOption: "USER_ENTERED",
+      // RAW: visitor text such as "=HYPERLINK(...)" is stored as text, not evaluated as a formula (WX-6).
+      valueInputOption: "RAW",
       requestBody: {
         values: [rowValues],
       },
