@@ -55,10 +55,15 @@ async function accessToken(): Promise<string> {
 }
 
 async function call<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  return request<T>(`/console/api${path}`, init);
+}
+
+/** Any API path, with the signed-in user's token (the console routes above, and the harness sign-in approval). */
+async function request<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const token = await accessToken();
   let res: Response;
   try {
-    res = await fetch(`${API_INTERNAL_URL}/console/api${path}`, {
+    res = await fetch(`${API_INTERNAL_URL}${path}`, {
       method: init.method ?? "GET",
       headers: { Authorization: `Bearer ${token}`, ...(init.body ? { "Content-Type": "application/json" } : {}) },
       body: init.body ? JSON.stringify(init.body) : undefined,
@@ -79,3 +84,10 @@ async function call<T>(path: string, init: { method?: string; body?: unknown } =
 export const getOverview = () => call<Overview>("/overview");
 export const createKey = (name: string) => call<NewKey>("/keys", { method: "POST", body: { name } });
 export const revokeKey = (id: number) => call<{ ok: boolean }>(`/keys/${id}/revoke`, { method: "POST" });
+
+// JusCAD harness sign-in (the code the harness shows, approved here with the juscad.com account)
+export type HarnessMachine = { id: string; machine_name: string; created_at: string | null; last_check: string | null; expires_at: string | null; status: string };
+export const answerHarnessCode = (userCode: string, decision: "approve" | "deny") =>
+  request<{ status: string; machine_name: string }>("/v1/harness/device/approve", { method: "POST", body: { user_code: userCode, decision } });
+export const listHarnessMachines = () => call<{ sessions: HarnessMachine[] }>("/harness-sessions");
+export const signOutHarnessMachine = (id: string) => call<{ id: string; status: string }>(`/harness-sessions/${encodeURIComponent(id)}/revoke`, { method: "POST" });
