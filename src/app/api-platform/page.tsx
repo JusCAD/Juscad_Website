@@ -319,8 +319,8 @@ export default async function ApiPage() {
                 <div>
                   <h3 className="type-title text-fg mb-3">What a credit buys</h3>
                   <p className="type-body text-muted measure-narrow">
-                    Successful calls use credits. Failed calls (any 4xx or 5xx) are free. Checking your account is
-                    always free.
+                    Successful calls use credits. Failed calls (any 4xx or 5xx) are free, and so is a search that returns no
+                    results. Checking your account is always free.
                   </p>
                 </div>
                 <dl className="panel divide-y divide-line">
