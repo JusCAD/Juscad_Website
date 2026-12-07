@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createKeyAction, revokeKeyAction, type CreateKeyState } from "./actions";
+import { LocalTime } from "@/components/ui/local-time";
 
 type KeyRow = { id: number; name: string; display_prefix: string; created_at: string | null; last_used_at: string | null; revoked: boolean };
 
@@ -20,9 +21,6 @@ const COMMAND_TABS: [string, string][] = [
   ["windows_powershell", "Windows PowerShell"],
   ["setup_claude_code", "Claude Code (MCP)"],
 ];
-
-const when = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso)) : "Never";
 
 function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
@@ -158,8 +156,8 @@ export function KeysWorkspace({ keys, maxKeys, apiBase }: { keys: KeyRow[]; maxK
                   <tr key={k.id} className={`border-b border-line last:border-0 ${k.revoked ? "text-muted" : "text-fg"}`}>
                     <td className="py-3 pr-4">{k.name}</td>
                     <td className="py-3 pr-4 type-tech">{k.display_prefix}…</td>
-                    <td className="py-3 pr-4 whitespace-nowrap">{when(k.created_at)}</td>
-                    <td className="py-3 pr-4 whitespace-nowrap">{when(k.last_used_at)}</td>
+                    <td className="py-3 pr-4 whitespace-nowrap"><LocalTime iso={k.created_at} /></td>
+                    <td className="py-3 pr-4 whitespace-nowrap"><LocalTime iso={k.last_used_at} /></td>
                     <td className="py-3 text-right">
                       {k.revoked ? (
                         <span className="type-tech">Revoked</span>
