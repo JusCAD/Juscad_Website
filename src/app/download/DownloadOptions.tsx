@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { AppleLogo, LinuxLogo, WindowsLogo } from "@phosphor-icons/react";
+import { type ConnectorRelease, formatMegabytes } from "@/lib/connector-release";
 import type { PlatformId, Release } from "@/lib/releases";
 
 const ICONS = {
@@ -28,11 +29,20 @@ function serverPlatform(): PlatformId | null {
   return null;
 }
 
-export function DownloadOptions({ releases, signedIn }: { releases: Release[]; signedIn: boolean }) {
+export function DownloadOptions({
+  releases,
+  signedIn,
+  connector,
+}: {
+  releases: Release[];
+  signedIn: boolean;
+  connector: ConnectorRelease | null;
+}) {
   const current = useSyncExternalStore(subscribeToPlatform, detectPlatform, serverPlatform);
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
+      <ConnectorCard connector={connector} yours={current === "windows"} />
       {releases.map((release) => {
         const Icon = ICONS[release.id];
         const yours = current === release.id;
@@ -83,5 +93,61 @@ export function DownloadOptions({ releases, signedIn }: { releases: Release[]; s
         );
       })}
     </div>
+  );
+}
+
+/** The Windows connector: the latest release from the update manifest. Downloading needs no account; using JusCAD does. */
+function ConnectorCard({ connector, yours }: { connector: ConnectorRelease | null; yours: boolean }) {
+  const Icon = ICONS.windows;
+  const status = yours ? "This computer" : !connector ? "Unavailable" : connector.version.includes("-") ? "Preview" : "Available";
+  const fileName = connector ? connector.url.slice(connector.url.lastIndexOf("/") + 1) : null;
+
+  return (
+    <section className={`panel flex flex-col p-6 md:p-8 ${yours ? "border-fg" : ""}`}>
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <Icon size={28} weight="regular" aria-hidden="true" />
+        <p className="status">{status}</p>
+      </div>
+      <h2 className="text-fg mb-2 text-2xl font-[550]">Windows</h2>
+      <p className="type-body text-muted mb-2">
+        {connector ? `JusCAD connector ${connector.version}` : "JusCAD connector"}
+        {connector?.size ? ` · ${formatMegabytes(connector.size)}` : ""}
+        {connector?.released ? ` · released ${connector.released}` : ""}
+      </p>
+      <p className="type-body text-muted mb-6">
+        Windows 10 or 11, 64-bit. Needs SOLIDWORKS 2022 or newer, Fusion, or both.
+      </p>
+      {connector ? (
+        <>
+          <p className="type-tech text-muted mb-2 break-all">{fileName}</p>
+          <p className="type-tech text-muted mb-6 break-all">SHA-256 {connector.sha256}</p>
+          {connector.notes && <p className="type-body text-muted mb-6">{connector.notes}</p>}
+        </>
+      ) : (
+        <p className="type-body text-muted mb-6">
+          The download list could not be loaded just now. Try again in a few minutes.
+        </p>
+      )}
+      <ol className="type-body text-muted mb-8 flex list-decimal flex-col gap-3 pl-5">
+        <li>Run the installer. It installs for your Windows account only, so no administrator password is needed.</li>
+        <li>
+          If Windows protected your PC, choose More info, then Run anyway. The installer is not code-signed yet.
+        </li>
+        <li>The JusCAD connector starts when you sign in to Windows and runs in the background.</li>
+        <li>
+          To connect your account, start sign-in from the JusCAD pane or with <code>juscad sign-in</code>, then enter
+          the code at <Link href="/verify" className="underline">juscad.com/verify</Link> while signed in.
+        </li>
+      </ol>
+      {connector ? (
+        <a className="btn btn-primary mt-auto self-start" href={connector.url}>
+          Download the Windows installer
+        </a>
+      ) : (
+        <button type="button" className="btn btn-primary mt-auto self-start" disabled>
+          Download not available
+        </button>
+      )}
+    </section>
   );
 }

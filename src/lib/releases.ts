@@ -1,3 +1,4 @@
+/** The Windows connector is not in this list: it comes from the update manifest (connector-release.ts). */
 export type PlatformId = "macos" | "ubuntu" | "windows";
 
 export type Release = {
@@ -45,16 +46,5 @@ export const RELEASES: Release[] = [
       "Start JusCAD with the juscad command.",
       "In FreeCAD, choose the JusCAD workbench and sign in.",
     ],
-  },
-  {
-    id: "windows",
-    name: "Windows",
-    status: "soon",
-    version: "0.1.0",
-    fileName: null,
-    arch: "x86_64",
-    requirement: "Windows 10 or newer",
-    href: null,
-    steps: ["The Windows build is not ready yet. Use macOS or Ubuntu for this beta."],
   },
 ];
