@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getSafeRedirectPath } from "@/lib/safe-redirect";
 import { track } from "@vercel/analytics";
+import { GoogleSignIn, googleClientId } from "@/components/auth/GoogleSignIn";
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
 
@@ -23,6 +24,10 @@ export function AuthForm({ mode, next = "/settings" }: { mode: Mode; next?: stri
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const needsBetaOptIn = mode === "sign-in" || mode === "sign-up";
+  const betaAgreedRef = useRef(false);
+  useEffect(() => {
+    betaAgreedRef.current = betaAgreed;
+  }, [betaAgreed]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -114,6 +119,29 @@ export function AuthForm({ mode, next = "/settings" }: { mode: Mode; next?: stri
     }
   }
 
+  /** Google's own button returned an ID token: Supabase verifies it and opens the session on juscad.com. */
+  async function finishGoogle(idToken: string, rawNonce: string) {
+    setError(null);
+    if (needsBetaOptIn && !betaAgreedRef.current) {
+      setError("Agree to join the JusCAD beta to continue.");
+      return;
+    }
+    setLoading(true);
+    rememberBetaOptIn();
+    track("sign_in_started", { method: "google" });
+    const supabase = createClient();
+    const { error: authError } = await supabase.auth.signInWithIdToken({ provider: "google", token: idToken, nonce: rawNonce });
+    if (authError) {
+      setError(authError.message);
+      setLoading(false);
+      return;
+    }
+    await supabase.auth.updateUser({ data: { beta_opt_in: true } });
+    track("sign_in_completed", { method: "google" });
+    router.push(getSafeRedirectPath(next));
+    router.refresh();
+  }
+
   const showEmail = mode !== "reset";
   const showPassword = mode !== "forgot";
 
@@ -133,9 +161,15 @@ export function AuthForm({ mode, next = "/settings" }: { mode: Mode; next?: stri
       )}
       {(mode === "sign-in" || mode === "sign-up") && (
         <>
-          <button type="button" onClick={signInWithGoogle} disabled={loading || !betaAgreed} className="btn btn-secondary w-full">
-            Continue with Google
-          </button>
+          {googleClientId && isSupabaseConfigured ? (
+            <div className={!betaAgreed || loading ? "pointer-events-none opacity-50" : undefined} aria-disabled={!betaAgreed || loading}>
+              <GoogleSignIn onToken={finishGoogle} onError={setError} />
+            </div>
+          ) : (
+            <button type="button" onClick={signInWithGoogle} disabled={loading || !betaAgreed} className="btn btn-secondary w-full">
+              Continue with Google
+            </button>
+          )}
           <div className="my-6 flex items-center gap-4" aria-hidden="true">
             <span className="h-px flex-1 bg-line" /><span className="type-tech-sm text-muted">OR</span><span className="h-px flex-1 bg-line" />
           </div>

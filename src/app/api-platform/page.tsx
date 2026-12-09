@@ -424,7 +424,7 @@ export default async function ApiPage() {
                 read it and recover without a human.
               </p>
               <pre className="type-tech text-fg bg-surface border border-line rounded-[4px] p-4 overflow-x-auto whitespace-pre text-[0.8125rem] leading-relaxed">
-                <code>{JSON.stringify({ error: { code: "CREDITS_EXHAUSTED", message: "Your paid credits are used up or expired.", hint: "Buy a credit pack at https://console.juscad.com/billing", field: null, request_id: "req_3f9c0a1b2c4d5e6f" } }, null, 2)}</code>
+                <code>{JSON.stringify({ error: { code: "CREDITS_EXHAUSTED", message: "Your paid credits are used up or expired.", hint: "Buy credits at https://juscad.com/api-platform#pricing", field: null, request_id: "req_3f9c0a1b2c4d5e6f" } }, null, 2)}</code>
               </pre>
             </div>
             <dl className="panel divide-y divide-line self-start">

@@ -133,12 +133,32 @@ function ConnectorCard({ connector, yours }: { connector: ConnectorRelease | nul
         <li>
           If Windows protected your PC, choose More info, then Run anyway. The installer is not code-signed yet.
         </li>
-        <li>The JusCAD connector starts when you sign in to Windows and runs in the background.</li>
+        <li>
+          Open <strong>JusCAD</strong> from the Start menu or your desktop. It starts the JusCAD connector (it then also
+          starts when you sign in to Windows) and opens JusCAD in your browser.
+        </li>
         <li>
           To connect your account, start sign-in from the JusCAD pane or with <code>juscad sign-in</code>, then enter
           the code at <Link href="/verify" className="underline">juscad.com/verify</Link> while signed in.
         </li>
       </ol>
+      <details className="type-body text-muted mb-8">
+        <summary className="cursor-pointer">Where JusCAD installs, and how to remove it</summary>
+        <ul className="mt-3 flex list-disc flex-col gap-2 pl-5">
+          <li>
+            Program: <code>%LOCALAPPDATA%\Programs\JusCAD</code>
+          </li>
+          <li>
+            Your sign-in, settings and logs: <code>%LOCALAPPDATA%\JusCAD</code>
+          </li>
+          <li>
+            Fusion add-in, if Fusion is installed: <code>%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\JusCADFusion</code>
+          </li>
+          <li>SOLIDWORKS add-in, if SOLIDWORKS is installed: registered for your Windows account only.</li>
+          <li>Start menu: JusCAD, JusCAD files and logs, Uninstall JusCAD. Nothing else on your computer changes, and your CAD files stay where they are.</li>
+          <li>To remove JusCAD: Settings, then Apps, then JusCAD, then Uninstall (or Uninstall JusCAD in the Start menu).</li>
+        </ul>
+      </details>
       {connector ? (
         <a className="btn btn-primary mt-auto self-start" href={connector.url}>
           Download the Windows installer

@@ -4,12 +4,12 @@ import type { NextConfig } from "next";
 // Enforcing the policy is a separate later step after a week of reports.
 const CSP_REPORT_ONLY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
-  "style-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://accounts.google.com/gsi/client",
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
   "img-src 'self' data: blob: https://picsum.photos https://xubohuah.github.io https://*.supabase.co",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co https://vitals.vercel-insights.com",
-  "frame-src https://challenges.cloudflare.com",
+  "connect-src 'self' https://accounts.google.com/gsi/ https://*.supabase.co https://vitals.vercel-insights.com",
+  "frame-src https://challenges.cloudflare.com https://accounts.google.com/gsi/",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
