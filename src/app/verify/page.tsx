@@ -51,9 +51,15 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
         </header>
 
         {done && params.result === "approved" && (
-          <p className="status mb-8 border border-line bg-surface px-4 py-3" role="status">
-            Approved{params.machine ? ` for ${params.machine}` : ""}. The harness finishes signing in within a few seconds; you can close this page.
-          </p>
+          <div className="status mb-8 border border-line bg-surface px-4 py-3" role="status">
+            <p>
+              Approved{params.machine ? ` for ${params.machine}` : ""}. The computer finishes signing in within a few seconds; you can close this page.
+            </p>
+            <p className="mt-2 text-muted">
+              Next: open SOLIDWORKS, Fusion 360 or KiCad 10 on that computer and use JusCAD there. To check it is connected,{" "}
+              <a className="underline" href="https://app.juscad.com/app/computers">open your computers in JusCAD</a>.
+            </p>
+          </div>
         )}
         {done && params.result === "denied" && (
           <p className="status mb-8 border border-line bg-surface px-4 py-3" role="status">Denied. That computer was not signed in.</p>

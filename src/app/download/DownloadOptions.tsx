@@ -115,12 +115,28 @@ function ConnectorCard({ connector, yours }: { connector: ConnectorRelease | nul
         {connector?.released ? ` · released ${connector.released}` : ""}
       </p>
       <p className="type-body text-muted mb-6">
-        Windows 10 or 11, 64-bit. Works with SOLIDWORKS 2022 or newer, Autodesk Fusion, or both.
+        Windows 10 or 11, 64-bit. Works with SOLIDWORKS 2022 or newer, Autodesk Fusion 360, and KiCad 10 (boards), in any
+        combination.
       </p>
+      <div className="type-body text-muted mb-6 flex flex-col gap-3">
+        <p>
+          <strong className="text-fg">Publisher:</strong> JusCAD
+        </p>
+        <p>
+          <strong className="text-fg">What it does:</strong> installs JusCAD for your Windows account only, with no administrator
+          password. It adds the JusCAD add-in to each CAD program it finds on this computer, and starts JusCAD when you sign in to
+          Windows if that option stays ticked.
+        </p>
+        <p>
+          <strong className="text-fg">If Windows warns you:</strong> the installer is not code-signed yet, so Windows can say it
+          protected your PC. Choose More info, then Run anyway. To check the file first, compare its SHA-256 below with the value
+          PowerShell gives for <code>Get-FileHash</code> on the downloaded file.
+        </p>
+      </div>
       {connector ? (
         <>
           <p className="type-tech text-muted mb-2 break-all">{fileName}</p>
-          <p className="type-tech text-muted mb-6 break-all">SHA-256 {connector.sha256}</p>
+          <p className="type-tech text-muted mb-6 break-all">SHA-256 (to check the file): {connector.sha256}</p>
           {connector.notes && <p className="type-body text-muted mb-6">{connector.notes}</p>}
         </>
       ) : (
