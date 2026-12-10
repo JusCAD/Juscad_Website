@@ -68,10 +68,24 @@ export function DownloadOptions({
               <p className="type-tech text-muted mb-6 break-all">{release.fileName}</p>
             )}
             <ol className="type-body text-muted mb-8 flex list-decimal flex-col gap-3 pl-5">
-              {release.steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
+        <li>
+          Close SOLIDWORKS and Fusion, then run the installer. It installs for your Windows account only, so no administrator
+          password is needed. If Windows says it protected your PC, choose More info, then Run anyway (the installer is not
+          code-signed yet).
+        </li>
+        <li>
+          Your browser opens juscad.com with a sign-in code already filled in. Sign in with your JusCAD account and click{" "}
+          <strong>Approve</strong>. Missed it? Open <strong>JusCAD</strong> from the Start menu: it reopens the page.
+        </li>
+        <li>
+          Open SOLIDWORKS or Fusion. The JusCAD add-in loads by itself and its pane connects. Use the pane, or open{" "}
+          <strong>JusCAD</strong> from the Start menu to work in the browser.
+        </li>
+        <li>
+          Something not right? Right-click the JusCAD icon near the clock: it shows which account the computer uses, and{" "}
+          <em>Save diagnostics to Desktop</em> collects the logs for support.
+        </li>
+      </ol>
             {release.status === "soon" ? (
               <button type="button" className="btn btn-primary mt-auto self-start" disabled>
                 Coming soon

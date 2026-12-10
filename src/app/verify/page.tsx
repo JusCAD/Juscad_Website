@@ -43,8 +43,10 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
           <p className="eyebrow mb-7"><span>JusCAD harness</span><span>Sign in</span></p>
           <h1 className="type-section text-fg mb-5">Connect your computer</h1>
           <p className="type-body text-muted">
-            Enter the code shown by <code>juscad sign-in</code> or the Sign in button in the JusCAD pane. The harness on that computer will
-            then work under <strong className="text-fg">{viewer.user.email}</strong>.
+            {params.code
+              ? "JusCAD on your computer filled in its code below. Check it matches the code in the JusCAD icon near the clock, then click Approve."
+              : "Enter the code JusCAD shows on your computer (right-click the JusCAD icon near the clock, or open JusCAD from the Start menu)."}{" "}
+            That computer will then work under <strong className="text-fg">{viewer.user.email}</strong>.
           </p>
         </header>
 
