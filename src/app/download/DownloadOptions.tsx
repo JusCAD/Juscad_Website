@@ -68,24 +68,10 @@ export function DownloadOptions({
               <p className="type-tech text-muted mb-6 break-all">{release.fileName}</p>
             )}
             <ol className="type-body text-muted mb-8 flex list-decimal flex-col gap-3 pl-5">
-        <li>
-          Close SOLIDWORKS and Fusion, then run the installer. It installs for your Windows account only, so no administrator
-          password is needed. If Windows says it protected your PC, choose More info, then Run anyway (the installer is not
-          code-signed yet).
-        </li>
-        <li>
-          Your browser opens juscad.com with a sign-in code already filled in. Sign in with your JusCAD account and click{" "}
-          <strong>Approve</strong>. Missed it? Open <strong>JusCAD</strong> from the Start menu: it reopens the page.
-        </li>
-        <li>
-          Open SOLIDWORKS or Fusion. The JusCAD add-in loads by itself and its pane connects. Use the pane, or open{" "}
-          <strong>JusCAD</strong> from the Start menu to work in the browser.
-        </li>
-        <li>
-          Something not right? Right-click the JusCAD icon near the clock: it shows which account the computer uses, and{" "}
-          <em>Save diagnostics to Desktop</em> collects the logs for support.
-        </li>
-      </ol>
+              {release.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
             {release.status === "soon" ? (
               <button type="button" className="btn btn-primary mt-auto self-start" disabled>
                 Coming soon
@@ -129,7 +115,7 @@ function ConnectorCard({ connector, yours }: { connector: ConnectorRelease | nul
         {connector?.released ? ` · released ${connector.released}` : ""}
       </p>
       <p className="type-body text-muted mb-6">
-        Windows 10 or 11, 64-bit. Needs SOLIDWORKS 2022 or newer, Fusion, or both.
+        Windows 10 or 11, 64-bit. Works with SOLIDWORKS 2022 or newer, Autodesk Fusion, or both.
       </p>
       {connector ? (
         <>
@@ -143,17 +129,22 @@ function ConnectorCard({ connector, yours }: { connector: ConnectorRelease | nul
         </p>
       )}
       <ol className="type-body text-muted mb-8 flex list-decimal flex-col gap-3 pl-5">
-        <li>Run the installer. It installs for your Windows account only, so no administrator password is needed.</li>
         <li>
-          If Windows protected your PC, choose More info, then Run anyway. The installer is not code-signed yet.
+          Close SOLIDWORKS and Fusion, then run the installer. It installs for your Windows account only, so no administrator
+          password is needed. If Windows says it protected your PC, choose More info, then Run anyway (the installer is not
+          code-signed yet).
         </li>
         <li>
-          Open <strong>JusCAD</strong> from the Start menu or your desktop. It starts the JusCAD connector (it then also
-          starts when you sign in to Windows) and opens JusCAD in your browser.
+          Your browser opens juscad.com with a sign-in code already filled in. Sign in with your JusCAD account and click{" "}
+          <strong>Approve</strong>. Missed it? Open <strong>JusCAD</strong> from the Start menu: it reopens the page.
         </li>
         <li>
-          To connect your account, start sign-in from the JusCAD pane or with <code>juscad sign-in</code>, then enter
-          the code at <Link href="/verify" className="underline">juscad.com/verify</Link> while signed in.
+          Open SOLIDWORKS or Fusion. The JusCAD add-in loads by itself and its pane connects. Use the pane, or open{" "}
+          <strong>JusCAD</strong> from the Start menu to work in the browser.
+        </li>
+        <li>
+          Something not right? Right-click the JusCAD icon near the clock: it shows which account the computer uses, and{" "}
+          <em>Save diagnostics to Desktop</em> collects the logs for support.
         </li>
       </ol>
       <details className="type-body text-muted mb-8">
@@ -163,7 +154,9 @@ function ConnectorCard({ connector, yours }: { connector: ConnectorRelease | nul
             Program: <code>%LOCALAPPDATA%\Programs\JusCAD</code>
           </li>
           <li>
-            Your sign-in, settings and logs: <code>%LOCALAPPDATA%\JusCAD</code>
+            Your sign-in, settings and logs: <code>%LOCALAPPDATA%\JusCAD</code>. It also keeps short-lived copies of designs
+            saved before each change JusCAD makes (version history), in <code>version-staging</code>; the newest 50 and
+            anything from the last 7 days are kept.
           </li>
           <li>
             Fusion add-in, if Fusion is installed: <code>%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\JusCADFusion</code>
