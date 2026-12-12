@@ -50,7 +50,7 @@ const ENDPOINT_GROUPS: { title: string; blurb: string; items: Endpoint[] }[] = [
 
 const ERRORS: { status: string; codes: string; meaning: string }[] = [
   { status: "401", codes: "MISSING_API_KEY · INVALID_API_KEY", meaning: "No key sent, or the key is wrong or revoked." },
-  { status: "402", codes: "CREDITS_EXHAUSTED · QUOTA_EXCEEDED · CAD_DOWNLOAD_CAP", meaning: "Credits or the CAD allowance are used up, or the pack expired. Buy a pack to continue." },
+  { status: "402", codes: "CREDITS_EXHAUSTED · QUOTA_EXCEEDED · CAD_DOWNLOAD_CAP", meaning: "Credits or the CAD allowance are used up. Free credits renew each month. Paid tier coming soon." },
   { status: "403", codes: "INSUFFICIENT_SCOPE", meaning: "The key does not carry the scope this endpoint needs." },
   { status: "422", codes: "INVALID_REQUEST", meaning: "The body failed validation. The error names the field and how to fix it." },
   { status: "429", codes: "RATE_LIMITED · DAILY_CAP_REACHED", meaning: "Too many requests. Wait for the Retry-After seconds, or until 00:00 UTC." },
@@ -58,7 +58,7 @@ const ERRORS: { status: string; codes: string; meaning: string }[] = [
 
 const STEPS = [
   { n: "01", title: "Create an account", body: "Sign in with Google or email. The same JusCAD account you use for the beta." },
-  { n: "02", title: "Get your free key", body: "One click on your API keys page. No payment, no card. Paid credit packs are coming soon." },
+  { n: "02", title: "Get your free key", body: "One click on your API keys page. No payment, no card. Only the free tier exists for now. Paid tier coming soon." },
   { n: "03", title: "Copy your key", body: "You get the key once, with ready commands for Linux/macOS, Windows PowerShell and your agent’s MCP setup." },
   { n: "04", title: "Call it from anywhere", body: "REST from any language, OpenAPI for tool builders, MCP for Claude Code, Cursor and other agents. One key for all three." },
 ];
@@ -72,6 +72,8 @@ const money = (n: number, currency: string) =>
 const num = (n: number) => new Intl.NumberFormat("en-US").format(n);
 
 /** List price: USD when the API publishes it, else the INR price (older API releases). */
+const isFreePlan = (plan: Plan) => (plan.price_usd ?? plan.price_inr) === 0;
+
 function listPrice(plan: Plan) {
   return plan.price_usd != null ? money(plan.price_usd, "USD") : money(plan.price_inr ?? 0, "INR");
 }
@@ -257,7 +259,7 @@ export default async function ApiPage() {
           <div className="panel-flat mt-12 p-4 md:p-5 flex flex-col gap-1 max-w-[52rem]">
             <p className="type-tech text-fg">Preview release</p>
             <p className="type-body text-muted">
-              The Free plan is open to everyone: sign in, get a key, call the API over REST or MCP. Paid credit packs are coming soon.
+              Only the free tier exists for now, and it is generous: sign in, get a key, call the API over REST or MCP. Paid tier coming soon.
               Answers come from JusCAD&rsquo;s engineering corpus: US federal regulations and NASA, DOE and FAA standards, EU
               product laws, Indian rules and BIS standard metadata, and KiCad and FreeCAD CAD models. Every result cites its
               source and licence. Paid standards (ISO, IEC, full BIS text) are not included yet. Check the official source
@@ -290,31 +292,22 @@ export default async function ApiPage() {
           <p className="eyebrow mb-8">
             <span>02</span><span>Plans</span>
           </p>
-          <h2 id="price" className="type-section text-fg mb-6 max-w-[20ch]">Pay for credits, not seats.</h2>
+          <h2 id="price" className="type-section text-fg mb-6 max-w-[20ch]">A generous free tier. Paid tier coming soon.</h2>
           <p className="type-lead text-muted measure mb-12">
-            Start on Free today. Paid credit packs are coming soon: buy one when you need it, packs stack, and the best tier you hold sets your limits. When paid
-            credits run out or expire, paid calls stop until you top up, so there are no surprise bills.
+            Only the free tier exists for now, and it is generous. Paid tier coming soon. Free credits renew every month. When they run out, calls pause until they renew, so there are no surprise bills.
           </p>
 
           {plans ? (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-                {plans.tiers.filter((p) => !p.contact_sales).map((p) => (
+                {plans.tiers.filter((p) => !p.contact_sales && isFreePlan(p)).map((p) => (
                   <PlanCard key={p.id} plan={p} plans={plans} />
                 ))}
               </div>
-              {plans.tiers.filter((p) => p.contact_sales).map((p) => (
-                <article key={p.id} className="panel-flat mt-5 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-5" aria-label={`${p.name} plan`}>
-                  <div className="flex flex-col gap-2">
-                    <h3 className="type-title text-fg">{p.name}</h3>
-                    <p className="type-body text-muted measure">
-                      Custom credit volumes, limits, support response times and contract terms, with invoicing for your
-                      finance team.
-                    </p>
-                  </div>
-                  <Link href="/contact" className="btn btn-secondary shrink-0">Contact sales</Link>
-                </article>
-              ))}
+                            <article className="panel-flat mt-5 p-6 flex flex-col gap-2" aria-label="Paid tier">
+                <h3 className="type-title text-fg">Paid tier coming soon</h3>
+                <p className="type-body text-muted measure">Only the free tier exists for now. Paid plans will be listed here when they open.</p>
+              </article>
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-8 lg:gap-16 mt-14">
                 <div>
                   <h3 className="type-title text-fg mb-3">What a credit buys</h3>
@@ -333,11 +326,7 @@ export default async function ApiPage() {
                 </dl>
               </div>
               <p className="type-tech text-muted mt-10">
-                Prices in {plans.currency}, excluding tax
-                {plans.checkout_currency && plans.checkout_currency !== plans.currency && plans.tax.name
-                  ? `. Buyers in India pay in ${plans.checkout_currency} plus ${plans.tax.rate_percent}% ${plans.tax.name} at checkout`
-                  : ""}
-                . Numbers version {plans.numbers_version}
+                Free tier only for now. Paid tier coming soon. Numbers version {plans.numbers_version}
                 {plans.status.startsWith("draft") ? " · draft, may change before launch" : ""}.
               </p>
             </>
@@ -448,7 +437,7 @@ export default async function ApiPage() {
                 <span>07</span><span>Start building</span>
               </p>
               <p className="type-small text-fg max-w-[32ch]">
-                Start on the free plan. Upgrade with a credit pack when your agent needs more.
+                Start on the free tier. The paid tier is coming soon.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

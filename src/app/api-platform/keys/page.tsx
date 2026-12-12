@@ -71,7 +71,7 @@ export default async function ApiKeysPage() {
               <div className="flex flex-wrap items-baseline justify-between gap-4 mb-6">
                 <p id="usage" className="type-tech text-muted">Usage · {overview.plan.tier_name} plan</p>
                 <Link href="/api-platform#pricing" className="type-tech text-muted underline">
-                  {overview.checkout_enabled ? "Upgrade" : "Paid plans: coming soon"}
+                  Paid tier coming soon
                 </Link>
               </div>
               <div className="grid gap-x-10 md:grid-cols-3 divide-y md:divide-y-0 divide-line">
