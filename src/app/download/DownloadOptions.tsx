@@ -120,7 +120,7 @@ function ConnectorCard({ connector, yours }: { connector: ConnectorRelease | nul
       </p>
       <div className="type-body text-muted mb-6 flex flex-col gap-3">
         <p>
-          <strong className="text-fg">Publisher:</strong> JusCAD
+          Windows shows &ldquo;Unknown publisher&rdquo; until the installer is code-signed; then choose More info, then Run anyway.
         </p>
         <p>
           <strong className="text-fg">What it does:</strong> installs JusCAD for your Windows account only, with no administrator

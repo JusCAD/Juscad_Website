@@ -4,10 +4,10 @@ import { requireUser } from "@/lib/auth";
 import { type HarnessMachine, listHarnessMachines } from "@/lib/juscad-console";
 import { answerHarnessSignIn, signOutHarnessMachineAction } from "./actions";
 
-export const metadata: Metadata = { title: "Sign in the JusCAD harness — JusCAD", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Approve sign-in to JusCAD — JusCAD", robots: { index: false, follow: false } };
 
 const ERRORS: Record<string, string> = {
-  BAD_CODE: "Enter the code exactly as the harness shows it.",
+  BAD_CODE: "Enter the code exactly as your computer shows it.",
   NO_PENDING_CODE: "No sign-in is waiting for that code. Codes last 10 minutes: start the sign-in again on your computer.",
   USER_CODE_THROTTLED: "Too many codes did not match. Wait a few minutes, then try again with the code on your screen.",
   EMAIL_NOT_VERIFIED: "Confirm your email address first (open the link JusCAD emailed you), then sign in again.",
@@ -40,7 +40,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
     <main className="relative z-10 min-h-[100dvh] bg-canvas pt-28 pb-24 md:pt-36">
       <div className="container-jc max-w-2xl">
         <header className="mb-10">
-          <p className="eyebrow mb-7"><span>JusCAD harness</span><span>Sign in</span></p>
+          <p className="eyebrow mb-7"><span>JusCAD</span><span>Sign in</span></p>
           <h1 className="type-section text-fg mb-5">Connect your computer</h1>
           <p className="type-body text-muted">
             {params.code
@@ -90,7 +90,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
             </form>
           </section>
         )}
-        {params.signedOut && <p className="status mt-8 border border-line bg-surface px-4 py-3" role="status">Signed out. That computer must sign in again to use the harness.</p>}
+        {params.signedOut && <p className="status mt-8 border border-line bg-surface px-4 py-3" role="status">Signed out. That computer must sign in again to use JusCAD.</p>}
 
         <section className="panel mt-8 p-6 md:p-8">
           <p className="type-tech text-muted mb-4">Your signed-in computers</p>
