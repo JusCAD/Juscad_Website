@@ -304,7 +304,7 @@ export default async function ApiPage() {
                   <PlanCard key={p.id} plan={p} plans={plans} />
                 ))}
               </div>
-                            <article className="panel-flat mt-5 p-6 flex flex-col gap-2" aria-label="Paid tier">
+              <article className="panel-flat mt-5 p-6 flex flex-col gap-2" aria-label="Paid tier">
                 <h3 className="type-title text-fg">Paid tier coming soon</h3>
                 <p className="type-body text-muted measure">Only the free tier exists for now. Paid plans will be listed here when they open.</p>
               </article>
